@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Bell,
   HardDrives,
-  ListBullets,
   MagnifyingGlass,
   Moon,
   PlayCircle,
@@ -23,13 +22,12 @@ import { setThemePreference, useResolvedTheme } from '../lib/theme';
 import { useDocumentVisible } from '../lib/visibility';
 import { useIsPhone } from '../ui/kit';
 
-/** Five destinations: the fleet (systems, services), then the work (apps, alerts, events). */
+/** Four destinations: the fleet (systems, services), then the work (apps, alerts & events). */
 const NAV = [
   { to: '/', label: 'Systems', icon: HardDrives, match: (path: string) => path === '/' || path.startsWith('/nodes') },
   { to: '/services', label: 'Services', icon: Rows, match: (path: string) => path.startsWith('/services') },
   { to: '/apps', label: 'Apps', icon: PlayCircle, match: (path: string) => path.startsWith('/apps') },
-  { to: '/alerts', label: 'Alerts', icon: Bell, match: (path: string) => path.startsWith('/alerts') },
-  { to: '/events', label: 'Events', icon: ListBullets, match: (path: string) => path.startsWith('/events') },
+  { to: '/alerts', label: 'Alerts', icon: Bell, match: (path: string) => path.startsWith('/alerts') || path.startsWith('/events') },
 ];
 
 function Brand() {

@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import {
   Bell,
   CaretDown,
@@ -127,12 +127,14 @@ export function EventsList({
   desc,
   level = 2,
   compact = false,
+  leadingControls,
 }: {
   nodeId?: string;
   title?: string;
   desc?: string;
   level?: 1 | 2;
   compact?: boolean;
+  leadingControls?: ReactNode;
 }) {
   const phone = useIsPhone();
   const [params, setParams] = useSearchParams();
@@ -338,7 +340,12 @@ export function EventsList({
           {level === 1 ? <h1>{title}</h1> : <h2>{title}</h2>}
           <p>{[summary, desc].filter(Boolean).join(' · ')}</p>
         </div>
-        {filters ? <div className="beszel-card-controls">{filters}</div> : null}
+        {leadingControls || filters ? (
+          <div className="beszel-card-controls">
+            {leadingControls}
+            {filters}
+          </div>
+        ) : null}
       </header>
       {feed}
     </section>

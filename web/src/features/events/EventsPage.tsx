@@ -1,4 +1,5 @@
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { SegmentedControl, SegmentedControlItem } from '../../ui/controls';
 import { SeverityPill } from '../../components/StatusPill';
 import { MissingThing } from '../../components/NotFoundPage';
 import { ErrorPanel, LoadingPage } from '../../components/States';
@@ -10,7 +11,25 @@ import { Button, Link, Text, VStack } from '../../ui/primitives';
 import { EventsList } from './EventsList';
 
 export function EventsPage() {
-  return <EventsList title="Events" level={1} />;
+  const navigate = useNavigate();
+  return (
+    <EventsList
+      title="Events"
+      level={1}
+      leadingControls={
+        <SegmentedControl
+          label="Alerts view"
+          value="events"
+          onChange={(v) => {
+            if (v === 'alerts') navigate('/alerts');
+          }}
+        >
+          <SegmentedControlItem value="alerts" label="Alerts" />
+          <SegmentedControlItem value="events" label="Events" />
+        </SegmentedControl>
+      }
+    />
+  );
 }
 
 const back = <Link href="/events">Events</Link>;

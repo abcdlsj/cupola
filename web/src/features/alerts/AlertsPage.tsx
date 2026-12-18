@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ErrorPanel, LoadingPage } from '../../components/States';
+import { SegmentedControl, SegmentedControlItem } from '../../ui/controls';
 import { useAlerts, useChannels, useDeliveries, useRules } from '../../data/queries';
 import type { Alert, AlertRule, Delivery } from '../../data/types';
 import { eventTime, relative } from '../../lib/format';
@@ -67,6 +69,7 @@ interface DeliveryRow extends Record<string, unknown> {
 
 export function AlertsPage() {
   const phone = useIsPhone();
+  const navigate = useNavigate();
   const firing = useAlerts('firing');
   const history = useAlerts('all');
   const rules = useRules();
@@ -220,6 +223,16 @@ export function AlertsPage() {
             <p>{overviewSubtitle}</p>
           </div>
           <div className="beszel-card-controls">
+            <SegmentedControl
+              label="Alerts view"
+              value="alerts"
+              onChange={(v) => {
+                if (v === 'events') navigate('/events');
+              }}
+            >
+              <SegmentedControlItem value="alerts" label="Alerts" />
+              <SegmentedControlItem value="events" label="Events" />
+            </SegmentedControl>
             <Badge variant={firingList.length > 0 ? 'error' : 'success'} label={firingList.length > 0 ? `${firingList.length} firing` : 'All clear'} />
             {failedDeliveries > 0 ? <Badge variant="warning" label={`${failedDeliveries} failed`} /> : null}
             <Button label="New rule" variant="primary" href="/alerts/rules/new" />
