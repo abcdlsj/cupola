@@ -528,12 +528,19 @@ export function useUpdateStatus() {
   });
 }
 
+// Bumped when an upgrade is queued or cancelled. A "check now" reply that was
+// in flight across that change describes the state before it, so writing it
+// into the cache would flip the queued badge back for a moment.
+let updateWrites = 0;
+
 export function useRefreshUpdate() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => api<UpdateStatus>(`${V1}/update?refresh=1`),
-    onSuccess: (data) => {
-      client.setQueryData(keys.update, data);
+    onMutate: () => ({ writes: updateWrites }),
+    onSuccess: (data, _vars, ctx) => {
+      if (ctx?.writes === updateWrites) client.setQueryData(keys.update, data);
+      else void client.invalidateQueries({ queryKey: keys.update });
     },
   });
 }
@@ -544,6 +551,7 @@ export function useApplyUpdate() {
     mutationFn: (input: { version: string; force?: boolean }) =>
       api<{ queued: boolean; version: string }>(`${V1}/update`, { method: 'POST', body: input }),
     onSuccess: () => {
+      updateWrites++;
       void client.invalidateQueries({ queryKey: keys.update });
     },
   });
@@ -554,6 +562,7 @@ export function useCancelUpdate() {
   return useMutation({
     mutationFn: () => api<{ queued: boolean }>(`${V1}/update`, { method: 'DELETE' }),
     onSuccess: () => {
+      updateWrites++;
       void client.invalidateQueries({ queryKey: keys.update });
     },
   });
